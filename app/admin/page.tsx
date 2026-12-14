@@ -1,50 +1,83 @@
-"use client";
 
-import { useState } from "react";
+'use client'
 
-export default function Admin() {
-  const [orders, setOrders] = useState([
-    { id: "VF1001", customer: "Sample Customer", product: "Men's Shirt", status: "Order Confirmed" }
-  ]);
+import { useState } from 'react'
+import { supabase } from '@/lib/supabase'
 
-  const statuses = ["Order Confirmed", "Processing", "Packed", "Shipped", "Out for Delivery", "Delivered"];
+export default function AdminPage() {
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [message, setMessage] = useState('')
+  const [loading, setLoading] = useState(false)
+
+  async function handleLogin() {
+    setLoading(true)
+    setMessage('')
+
+    const { error } = await supabase.auth.signInWithPassword({
+      email,
+      password,
+    })
+
+    setLoading(false)
+
+    if (error) {
+      setMessage('Login failed: ' + error.message)
+    } else {
+      setMessage('Login successful! Admin account connected.')
+    }
+  }
 
   return (
-    <main style={{minHeight:"100vh",background:"#f3f4f6",padding:"25px"}}>
-      <div style={{maxWidth:"1000px",margin:"auto"}}>
-        <a href="/" style={{color:"#555",textDecoration:"none"}}>← Home</a>
-        <h1 style={{margin:"25px 0 8px"}}>VASTU FASHION — ADMIN</h1>
-        <p style={{color:"#777"}}>Order Management Dashboard</p>
+    <main style={{
+      minHeight: '100vh',
+      background: '#111',
+      color: 'white',
+      padding: '40px 20px'
+    }}>
+      <div style={{
+        maxWidth: '400px',
+        margin: '60px auto',
+        background: '#222',
+        padding: '30px',
+        borderRadius: '12px'
+      }}>
+        <h1>VASTU FASHION</h1>
+        <h2>Admin Login</h2>
 
-        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))",gap:"15px",margin:"25px 0"}}>
-          {[
-            ["Total Orders",orders.length],
-            ["Processing",orders.filter(o=>o.status!=="Delivered").length],
-            ["Delivered",orders.filter(o=>o.status==="Delivered").length]
-          ].map(([name,value])=>(
-            <div key={name} style={{background:"white",padding:"22px",borderRadius:"10px"}}>
-              <p style={{color:"#777"}}>{name}</p>
-              <h2 style={{marginTop:"10px"}}>{value}</h2>
-            </div>
-          ))}
-        </div>
+        <input
+          type="email"
+          placeholder="Admin Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          style={{ width: '100%', padding: '13px', marginTop: '20px' }}
+        />
 
-        <section style={{background:"white",padding:"22px",borderRadius:"10px"}}>
-          <h2 style={{marginBottom:"20px"}}>Manage Orders</h2>
-          {orders.map(order=>(
-            <div key={order.id} style={{borderTop:"1px solid #eee",padding:"18px 0",display:"flex",justifyContent:"space-between",gap:"15px",flexWrap:"wrap"}}>
-              <div>
-                <b>{order.id}</b>
-                <p style={{color:"#777",marginTop:"6px"}}>{order.customer} — {order.product}</p>
-              </div>
-              <select value={order.status} onChange={e=>setOrders(old=>old.map(o=>o.id===order.id?{...o,status:e.target.value}:o))} style={{padding:"10px",border:"1px solid #ddd",borderRadius:"7px"}}>
-                {statuses.map(s=><option key={s}>{s}</option>)}
-              </select>
-            </div>
-          ))}
-        </section>
-        <p style={{color:"#b45309",marginTop:"18px"}}>Demo dashboard: orders are temporary and changes are not saved yet.</p>
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          style={{ width: '100%', padding: '13px', marginTop: '12px' }}
+        />
+
+        <button
+          onClick={handleLogin}
+          disabled={loading}
+          style={{
+            width: '100%',
+            padding: '14px',
+            marginTop: '20px',
+            background: '#d4ad70',
+            border: 'none',
+            fontWeight: 'bold'
+          }}
+        >
+          {loading ? 'PLEASE WAIT...' : 'LOGIN'}
+        </button>
+
+        <p>{message}</p>
       </div>
     </main>
-  );
+  )
 }
